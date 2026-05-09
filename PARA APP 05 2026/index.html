@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ME TODO - EUREKA RC | Laberinto de Inglés para Ejecutivos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #000000; overflow-x: hidden; }
+      .glow-text { font-family: 'Orbitron', sans-serif; text-shadow: 0 0 10px #4A9CFF, 0 0 20px #4A9CFF; }
+      .laberinto-glow { filter: drop-shadow(0 0´ 15px #4A9CFF); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { filter: drop-shadow(0 0 15px #4A9CFF); } 50% { filter: drop-shadow(0 0 25px #4A9CFF); } }
+        #particles-canvas { position: fixed; top: 0; left: 0; z-index: 0; }
+      .content-z { position: relative; z-index: 10; }
+/* Arreglo imagenes ring 2 */
+img {
+  object-fit: cover;
+  overflow: hidden;
+}    
+</style>
+</head>
+<body class="text-white">
+    <canvas id="particles-canvas"></canvas>
+    <button id="audioToggle" class="fixed top-4 right-4 z-50 bg-black border border-[#4A9CFF] px-4 py-2 rounded-full glow-text text-sm">🎵 Iniciar Experiencia</button>
+    <div id="pantalla-intro" class="content-z min-h-screen flex flex-col items-center justify-center p-6 text-center">
+        <div id="laberinto3d" class="w-64 h-64 mb-8 laberinto-glow"></div>
+        <h1 class="text-4xl md:text-6xl font-black glow-text mb-4">ME TODO</h1>
+        <p class="text-xl md:text-2xl mb-2 text-[#4A9CFF]">EUREKA RC</p>
+        <p class="text-lg max-w-2xl mb-8 opacity-80">Bienvenido a tu laberinto. Aquí fuera no hablas inglés.<br>En el centro... <span class="glow-text">ME TODO lo domina</span>.</p>
+        <button onclick="entrarLaberinto()" class="bg-transparent border-2 border-[#4A9CFF] px-8 py-4 rounded-full text-xl glow-text hover:bg-[#4A9CFF] hover:text-black transition-all">ENTRAR AL TODO</button>
+    </div>
+    <div id="pantalla-anillo1" class="content-z min-h-screen hidden flex-col items-center justify-center p-6 text-center">
+        <div class="mb-6"><p class="text-sm text-[#4A9CFF] mb-2">ANILLO EXTERIOR</p><h2 class="text-5xl font-black glow-text mb-4">MIEDO</h2></div>
+        <div class="bg-black bg-opacity-50 border border-[#4A9CFF] rounded-2xl p-8 max-w-2xl mb-8">
+            <p class="text-xl mb-6">Estás en una junta. Tu jefe dice:</p><p class="text-2xl glow-text mb-6">"Can you update us on Q3?"</p>
+            <p class="opacity-80 mb-6">Tu mente en blanco. ME TODO ya sabe qué decir.</p>
+            <p class="text-lg text-[#4A9CFF]">Cierra los ojos. Respira. Di en voz alta:</p>
+            <p class="text-3xl font-bold my-4">"Let me walk you through it"</p>
+        </div>
+        <button onclick="grabarAnillo(1)" class="bg-[#4A9CFF] text-black px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-all mb-4">🎤 Grabar Mi Voz</button>
+        <p id="feedback1" class="text-lg opacity-0 transition-all duration-1000"></p>
+        <button id="btn-avanzar1" onclick="irAnillo(2)" class="hidden mt-6 border border-[#4A9CFF] px-6 py-3 rounded-full glow-text">Avanzar al Anillo 2 →</button>
+    </div>
+    <div id="pantalla-anillo2" class="content-z min-h-screen hidden flex-col items-center justify-center p-6 text-center">
+        <div class="mb-6"><p class="text-sm text-[#4A9CFF] mb-2">ANILLO MEDIO</p><h2 class="text-5xl font-black glow-text mb-4">IMAGEN</h2></div>
+        <p class="text-xl mb-8">ME TODO no traduce. ME TODO VE.</p>
+        <div class="grid grid-cols-3 gap-6 mb-8 max-w-3xl">
+            <div class="bg-black bg-opacity-50 border border-[#4A9CFF] rounded-xl p-6"><div class="text-6xl mb-2">🚀</div><p class="text-sm opacity-80">Crecimiento</p></div>
+            <div class="bg-black bg-opacity-50 border border-[#4A9CFF] rounded-xl p-6"><div class="text-6xl mb-2">🤝</div><p class="text-sm opacity-80">Acuerdo</p></div>
+            <div class="bg-black bg-opacity-50 border border-[#4A9CFF] rounded-xl p-6"><div class="text-6xl mb-2">⏰</div><p class="text-sm opacity-80">Urgencia</p></div>
+        </div>
+        <p class="text-lg mb-6 max-w-2xl">Mira 10 segundos. Cierra los ojos. Ahora, en inglés, cuenta la historia de tu trimestre usando las 3 imágenes.</p>
+        <button onclick="grabarAnillo(2)" class="bg-[#4A9CFF] text-black px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-all mb-4">🎤 Grabar Historia 60s</button>
+        <p id="feedback2" class="text-lg opacity-0 transition-all duration-1000 max-w-2xl"></p>
+        <button id="btn-avanzar2" onclick="irAnillo(3)" class="hidden mt-6 border border-[#4A9CFF] px-6 py-3 rounded-full glow-text">Ir al Centro →</button>
+    </div>
+    <div id="pantalla-centro" class="content-z min-h-screen hidden flex-col items-center justify-center p-6 text-center">
+        <h2 class="text-6xl md:text-8xl font-black glow-text mb-8">LLEGASTE</h2>
+        <div class="bg-black bg-opacity-50 border-2 border-[#4A9CFF] rounded-2xl p-8 max-w-2xl mb-8">
+            <p class="text-2xl mb-4">ESTE ES <span class="glow-text">ME TODO</span></p>
+            <p class="text-lg mb-6 opacity-80">Soy tú en 90 días. Hablo sin miedo.</p>
+            <p class="text-xl text-[#4A9CFF] mb-4">¿Qué le dirías a tu yo del Anillo 1?</p>
+        </div>
+        <button onclick="grabarAnillo(3)" class="bg-[#4A9CFF] text-black px-8 py-4 rounded-full text-xl font-bold hover:scale-105 transition-all mb-6">🎤 Hablar desde el Centro</button>
+        <p id="feedback3" class="text-lg opacity-0 transition-all duration-1000"></p>
+        <button onclick="descargarCertificado()" class="mt-8 bg-transparent border-2 border-[#4A9CFF] px-8 py-4 rounded-full text-xl glow-text hover:bg-[#4A9CFF] hover:text-black transition-all">Descargar Certificado ME TODO</button>
+    </div>
+    <script>
+        let progreso = parseInt(localStorage.getItem('anilloActual') || 0); let audioIniciado = false; let heartbeat;
+        const canvas = document.getElementById('particles-canvas'); const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight; const particles = [];
+        class Particle { constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 2; this.speedX = Math.random() * 0.5 - 0.25; this.speedY = Math.random() * 0.5 - 0.25; } update() { this.x += this.speedX; this.y += this.speedY; if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width; if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height; } draw() { ctx.fillStyle = '#4A9CFF'; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); } }
+        for (let i = 0; i < 100; i++) particles.push(new Particle()); function animateParticles() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animateParticles); } animateParticles();
+        const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true }); renderer.setSize(256, 256); document.getElementById('laberinto3d').appendChild(renderer.domElement);
+        const geometry = new THREE.TorusGeometry(3, 1, 16, 100); const material = new THREE.MeshBasicMaterial({ color: 0x4A9CFF, wireframe: true }); const torus = new THREE.Mesh(geometry, material); scene.add(torus); camera.position.z = 10;
+        function animate() { requestAnimationFrame(animate); torus.rotation.x += 0.01; torus.rotation.y += 0.01; renderer.render(scene, camera); } animate();
+        document.getElementById('audioToggle').onclick = async () => { if (!audioIniciado) { await Tone.start(); heartbeat = new Tone.MembraneSynth().toDestination(); const loop = new Tone.Loop(time => { heartbeat.triggerAttackRelease("C1", "8n", time); }, "1n").start(0); Tone.Transport.start(); audioIniciado = true; document.getElementById('audioToggle').textContent = '🎵 Experiencia Activa'; } };
+        function entrarLaberinto() { document.getElementById('pantalla-intro').classList.add('hidden'); document.getElementById('pantalla-anillo1').classList.remove('hidden'); document.getElementById('pantalla-anillo1').classList.add('flex'); hablar("Estás en el anillo exterior. Se llama Miedo. Respira. ME TODO ya sabe qué decir."); }
+        function irAnillo(num) { document.querySelectorAll('[id^="pantalla-"]').forEach(p => p.classList.add('hidden')); document.getElementById(`pantalla-${num === 2? 'anillo2' : 'centro'}`).classList.remove('hidden'); document.getElementById(`pantalla-${num === 2? 'anillo2' : 'centro'}`).classList.add('flex'); localStorage.setItem('anilloActual', num); }
+        function grabarAnillo(anillo) { const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); recognition.lang = 'en-US'; recognition.start(); recognition.onresult = (event) => { const transcript = event.results[0][0].transcript; mostrarFeedback(anillo, transcript); }; }
+        function mostrarFeedback(anillo, transcript) { const feedbacks = { 1: `Escuché tu voz: "${transcript}". No hay error. Acabas de moverte 1 anillo hacia el centro. ME TODO está más cerca.`, 2: `Sentí tu confianza. Mencionaste imágenes, no gramática. Esa es tu salida del anillo 2.`, 3: `Eso es. Esa es la voz de ME TODO. El que ya domina el laberinto.` }; const el = document.getElementById(`feedback${anillo}`); el.textContent = feedbacks[anillo]; el.classList.remove('opacity-0'); document.getElementById(`btn-avanzar${anillo}`).classList.remove('hidden'); hablar(feedbacks[anillo]); }
+        function hablar(texto) { const utterance = new SpeechSynthesisUtterance(texto); utterance.lang = 'es-MX'; utterance.rate = 0.9; utterance.pitch = 0.8; speechSynthesis.speak(utterance); }
+        function descargarCertificado() { alert('Certificado ME TODO generado. Has atravesado el Laberinto de Meetings.'); }
+        if (progreso > 0) { if (confirm('ME TODO detecta que ya estuviste en el laberinto. ¿Continuar desde Anillo ' + progreso + '?')) { irAnillo(progreso); } }
+    </script>
+</body>
+</html> 
